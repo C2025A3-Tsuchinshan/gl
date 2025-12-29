@@ -1,0 +1,95 @@
+# ============================================================
+# YOPO 2D Configuration
+# ============================================================
+
+# 1. 环境参数 ==================================================
+env:
+  map_size: [100.0, 100.0]      # 地图大小 [x, y] (meters)
+  resolution: 0.1                # 地图分辨率 (meters/grid)
+  seed: 42                       # 随机种子
+
+  # 障碍物生成
+  map_type: "forest"             # forest, maze, pillars, random
+  obstacle_num: 80               # 障碍物数量
+  obstacle_radius_min: 0.3       # 最小障碍物半径
+  obstacle_radius_max: 1.5       # 最大障碍物半径
+  
+  # 迷宫参数
+  maze_complexity: 0.3           # 迷宫复杂度
+  maze_density: 0.3              # 迷宫密度
+
+# 2. 传感器参数 ================================================
+sensor:
+  type: "lidar"                  # lidar (2D激光雷达)
+  num_beams: 180                 # 激光束数量
+  fov: 180.0                     # 视场角 (degrees)
+  max_range: 15.0                # 最大探测距离 (meters)
+  min_range: 0.1                 # 最小探测距离 (meters)
+  noise_std: 0.01                # 测量噪声标准差
+
+# 3. 机器人参数 ================================================
+robot:
+  radius: 0.3                    # 机器人半径 (meters)
+  max_vel: 4.0                   # 最大速度 (m/s)
+  max_acc: 4.0                   # 最大加速度 (m/s^2)
+  max_omega: 2.0                 # 最大角速度 (rad/s)
+  
+# 4. 轨迹优化参数 ==============================================
+trajectory:
+  # 运动基元
+  num_directions: 9              # 方向数量 (奇数, 中间为直行)
+  direction_fov: 90.0            # 基元覆盖角度 (degrees)
+  planning_horizon: 4.0          # 规划距离 (meters)
+  segment_time: 1.0              # 轨迹时间 (seconds) = 2 * horizon / max_vel
+  collision_check_points: 20     # 候选轨迹碰撞检测采样点数
+
+  # 损失权重
+  w_guidance: 0.2                # 目标引导权重
+  w_smoothness: 5.0              # 平滑性权重
+  w_safety: 2.0                  # 安全性权重
+  w_acceleration: 0.5            # 加速度权重
+  
+  # 安全参数
+  safe_distance: 1.0             # 安全距离 d0
+  robot_inflation: 0.3           # 膨胀半径
+
+# 5. 网络参数 ==================================================
+network:
+  input_dim: 180                 # 输入维度 (激光束数量)
+  state_dim: 6                   # 状态维度 [vx, vy, ax, ay, goal_x, goal_y]
+  hidden_dim: 128                # 隐藏层维度
+  output_dim: 7                  # 输出维度 [end_x, end_y, end_vx, end_vy, end_ax, end_ay, score] per primitive
+  backbone: "mlp"                # mlp 或 cnn1d
+
+# 6. 训练参数 ==================================================
+training:
+  batch_size: 64
+  learning_rate: 1e-4
+  epochs: 100
+  num_samples: 50000             # 数据集样本数
+  val_ratio: 0.1                 # 验证集比例
+  save_interval: 10              # 保存间隔 (epochs)
+  
+  # 状态采样分布
+  vel_mean: [0.5, 0.0]           # 速度均值 (归一化)
+  vel_std: [0.3, 0.2]            # 速度标准差
+  acc_mean: [0.0, 0.0]           # 加速度均值
+  acc_std: [0.3, 0.3]            # 加速度标准差
+  goal_distance_range: [3.0, 8.0]  # 目标距离范围
+  goal_angle_std: 30.0           # 目标角度标准差 (degrees)
+
+# 7. 仿真参数 ==================================================
+simulation:
+  dt: 0.02                       # 仿真步长 (seconds)
+  max_steps: 2000                # 最大步数
+  goal_threshold: 1.0            # 到达目标阈值 (meters)
+  collision_threshold: 0.0       # 碰撞阈值 (meters, 0表示使用robot_radius)
+  max_collision_attempts: 3      # 遇到碰撞后允许的恢复重试次数
+  
+# 8. 可视化参数 ================================================
+visualization:
+  enable: true                   # 是否启用可视化
+  fps: 30                        # 帧率
+  show_trajectory: true          # 显示轨迹
+  show_primitives: true          # 显示运动基元
+  show_lidar: true               # 显示激光数据
